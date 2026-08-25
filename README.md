@@ -40,3 +40,9 @@ Tests cover measurement validation, threshold classification, interpolation, wea
 ## License
 
 MIT.
+
+## Live Render Demo
+
+A responsive, synthetic/demo report is available at [https://wifi-heatmap.onrender.com](https://wifi-heatmap.onrender.com). The hosted view is read-only and preserves the repository's documented local-first boundaries.
+
+<!-- render-live-url:https://wifi-heatmap.onrender.com -->
