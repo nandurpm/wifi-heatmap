@@ -1,3 +1,10 @@
+/*
+ * ============================================================
+ * FILE: wifi.test.mjs
+ * PURPOSE: Exercises Wi-Fi Dead-Zone Mapper's domain behavior, validation, persistence, reporting, and safety boundaries with the Node.js test runner.
+ * ============================================================
+ */
+
 import assert from "node:assert/strict";
 import { mkdtemp,rm } from "node:fs/promises";
 import { tmpdir } from "node:os";

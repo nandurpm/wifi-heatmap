@@ -1,3 +1,10 @@
+/*
+ * ============================================================
+ * FILE: model.mjs
+ * PURPOSE: Defines Wi-Fi Dead-Zone Mapper's domain model, validation rules, calculations, and aggregation helpers.
+ * ============================================================
+ */
+
 import { randomUUID } from "node:crypto";
 
 export const QUALITY_BANDS=[

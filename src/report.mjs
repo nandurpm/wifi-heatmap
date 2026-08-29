@@ -1,3 +1,10 @@
+/*
+ * ============================================================
+ * FILE: report.mjs
+ * PURPOSE: Builds Wi-Fi Dead-Zone Mapper's self-contained report artifacts and browser-side interactions from validated data.
+ * ============================================================
+ */
+
 import { mkdir,writeFile } from "node:fs/promises";
 import { join,resolve } from "node:path";
 import { QUALITY_BANDS,interpolateRssi,qualityForRssi,weakAreas } from "./model.mjs";

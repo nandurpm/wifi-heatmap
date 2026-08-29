@@ -1,3 +1,10 @@
+/*
+ * ============================================================
+ * FILE: store.mjs
+ * PURPOSE: Loads, validates, and persists Wi-Fi Dead-Zone Mapper records in local JSON or SQLite storage.
+ * ============================================================
+ */
+
 import { mkdir,readFile,writeFile } from "node:fs/promises";
 import { dirname,resolve } from "node:path";
 import { validateSurvey } from "./model.mjs";
