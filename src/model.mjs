@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 
+export function explicitNumber(value,label){if(typeof value!=="number"&&(typeof value!=="string"||!value.trim()||!/^[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?$/i.test(value.trim())))throw new Error(label+" must be an explicit decimal number.");const result=Number(value);if(!Number.isFinite(result))throw new Error(label+" must be finite.");return result;}
+
 export const QUALITY_BANDS=[
   {minimum:-55,key:"strong",label:"Strong",color:"#14836b"},
   {minimum:-67,key:"good",label:"Good",color:"#2f78b7"},
@@ -8,13 +10,13 @@ export const QUALITY_BANDS=[
 ];
 
 export function qualityForRssi(rssi){
-  const value=Number(rssi);
+  const value=explicitNumber(rssi,"RSSI");
   if(!Number.isFinite(value)||value>-1||value<-100)throw new Error("RSSI must be a number between -100 and -1 dBm.");
   return QUALITY_BANDS.find(band=>value>=band.minimum);
 }
 
 export function createSurvey({name,width,height,unit="m",createdAt=new Date().toISOString()}){
-  const safeName=String(name??"").trim(),safeWidth=Number(width),safeHeight=Number(height);
+  const safeName=String(name??"").trim(),safeWidth=explicitNumber(width,"Width"),safeHeight=explicitNumber(height,"Height");
   if(!safeName)throw new Error("Survey name is required.");
   if(!Number.isFinite(safeWidth)||safeWidth<=0||safeWidth>1000)throw new Error("Survey width must be greater than zero and no more than 1000.");
   if(!Number.isFinite(safeHeight)||safeHeight<=0||safeHeight>1000)throw new Error("Survey height must be greater than zero and no more than 1000.");
@@ -23,10 +25,10 @@ export function createSurvey({name,width,height,unit="m",createdAt=new Date().to
 }
 
 export function validateMeasurement(input,survey){
-  const x=Number(input.x),y=Number(input.y),rssi=Number(input.rssi);
+  const x=explicitNumber(input.x,"X"),y=explicitNumber(input.y,"Y"),rssi=explicitNumber(input.rssi,"RSSI");
   if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||y<0||x>survey.width||y>survey.height)throw new Error("Measurement coordinates must be within the survey area.");
   const quality=qualityForRssi(rssi);
-  const channel=input.channel==null||input.channel===""?null:Number(input.channel),frequency=input.frequency==null||input.frequency===""?null:Number(input.frequency);
+  const channel=input.channel==null||input.channel===""?null:explicitNumber(input.channel,"Channel"),frequency=input.frequency==null||input.frequency===""?null:explicitNumber(input.frequency,"Frequency");
   if(channel!==null&&(!Number.isInteger(channel)||channel<1||channel>233))throw new Error("Channel must be an integer from 1 to 233 when supplied.");
   if(frequency!==null&&(!Number.isFinite(frequency)||frequency<2000||frequency>8000))throw new Error("Frequency must be between 2000 and 8000 MHz when supplied.");
   return {id:input.id??randomUUID(),x,y,rssi,quality:quality.key,ssid:String(input.ssid??"").trim()||null,channel,frequency,label:String(input.label??"").trim()||null,observedAt:input.observedAt??new Date().toISOString(),source:input.source??"manual"};
@@ -60,11 +62,12 @@ export function weakAreas(survey,{columns=12,rows=8,threshold=-75}={}){
 
 export function surveyCsv(survey){
   const header=["id","x","y","rssi_dbm","quality","ssid","channel","frequency_mhz","label","observed_at","source"];
-  const cell=value=>JSON.stringify(value??"");
+  const cell=value=>{if(typeof value==='number'&&Number.isFinite(value))return String(value);let text=String(value??'');if(/^[\s\uFEFF]*[=+\-@]/u.test(text)||/^[\t\r\n]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"';};
   return [header.join(","),...survey.measurements.map(point=>[point.id,point.x,point.y,point.rssi,point.quality,point.ssid,point.channel,point.frequency,point.label,point.observedAt,point.source].map(cell).join(","))].join("\n");
 }
 
 export function validateSurvey(value){
+  if(!value||value.version!==1||!Array.isArray(value.measurements))throw new Error("Unsupported survey schema.");
   const survey=createSurvey(value);
   return {...survey,id:String(value.id??survey.id),createdAt:value.createdAt??survey.createdAt,measurements:(value.measurements??[]).map(point=>validateMeasurement(point,survey))};
 }
