@@ -14,7 +14,7 @@
 
 ## Local Linux and Windows use
 
-Install **Node.js 22+** and pnpm. This is a portable local application, not a hosted service or native installer, so it has no public website URL.
+Install **Node.js 22+** and pnpm. This is a portable local application, not a hosted service or native installer, with a separate hosted synthetic demo.
 
 | Task | Linux / macOS shell | Windows PowerShell or Command Prompt |
 |---|---|---|
@@ -43,7 +43,7 @@ MIT.
 
 ## Live Render Demo
 
-A responsive, synthetic/demo report is available at [https://wifi-heatmap.onrender.com](https://wifi-heatmap.onrender.com). The hosted view is read-only and preserves the repository's documented local-first boundaries.
+A responsive, synthetic/demo report is available at [https://wifi-heatmap.onrender.com](https://wifi-heatmap.onrender.com). The hosted view reads only the bundled synthetic survey and never discovers existing report folders. It preserves the repository's documented local-first boundaries.
 
 <!-- render-live-url:https://wifi-heatmap.onrender.com -->
 
